@@ -1,0 +1,117 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+:root {
+  /* Surfaces */
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --border: #cbd5e1;
+
+  /* Text */
+  --text: #18243b;
+  --text-secondary: #64748b;
+
+  /* Primary */
+  --primary: #c62839;
+  --primary-hover: #a91f2e;
+  --primary-text: #ffffff;
+
+  /* Secondary */
+  --secondary: #2454a6;
+  --secondary-hover: #1b4080;
+  --secondary-text: #ffffff;
+
+  /* Accent */
+  --accent: #ffd54a;
+  --accent-text: #18243b;
+
+  /* Quiz feedback */
+  --correct: #2454a6;
+  --incorrect: #a84412;
+
+  /* Pokemon display */
+  --silhouette: #18243b;
+  --pokemon-bg: #fff6cf;
+  /* Spacing — padding, margin and gap */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 64px;
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-round: 50%;
+  --radius-pill: 9999px;
+
+  /* Border thickness */
+  --border-thin: 1px;
+  --border-medium: 2px;
+  --border-thick: 4px;
+}
+body {
+  background-color: var(--bg);
+}
+#pokemon-container {
+  display: flex;
+  flex-direction: column;
+  justify-items: center;
+  align-items: center;
+  gap: var(--space-xl);
+}
+.guess-container {
+  width: 512px;
+  height: 512px;
+  background-color: var(--silhouette);
+}
+.pokemon-mask {
+  width: 512px;
+  height: 512px;
+  background-color: var(--pokemon-bg);
+
+  mask-image:
+    linear-gradient(var(--silhouette), var(--silhouette)), var(--pokemon-sprite);
+  mask-size:
+    100% 100%,
+    contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+  border: var(--border-medium) solid black;
+  border-radius: var(--radius-md);
+}
+
+.guess-container {
+  border-radius: var(--radius-md);
+}
+
+.poke-image {
+  width: 512px;
+  height: 512px;
+}
+
+header {
+  display: flex;
+  gap: var(--space-4xl);
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-xl);
+  background-color: var(--primary);
+  padding: var(--space-xl);
+  border: black var(--border-thick) solid;
+}
+button {
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  border: var(--border-medium) solid var(--border);
+}
