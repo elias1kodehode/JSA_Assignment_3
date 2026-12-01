@@ -1,42 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>API</title>
     <script src="script.js" defer></script>
-    <link rel="stylesheet" href="style.css">
-</head>
+    <link rel="stylesheet" href="style.css" />
+  </head>
 
-<body>
+  <body>
     <header>
-        <div class="pokeball-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="40" height="40">
-                <circle cx="50" cy="50" r="48" fill="white" stroke="#18243b" stroke-width="4" />
-                <path d="M2 50a48 48 0 0 1 96 0Z" fill="#c62839" />
-                <line x1="2" y1="50" x2="98" y2="50" stroke="#18243b" stroke-width="4" />
-                <circle cx="50" cy="50" r="12" fill="white" stroke="#18243b" stroke-width="4" />
-                <circle cx="50" cy="50" r="5" fill="#dbe4ee" stroke="#18243b" stroke-width="2" />
-            </svg>
-        </div>
-        <h1>Guess the Pokémon!</h1>
-        <div class="pokeball-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="40" height="40">
-                <circle cx="50" cy="50" r="48" fill="white" stroke="#18243b" stroke-width="4" />
-                <path d="M2 50a48 48 0 0 1 96 0Z" fill="#c62839" />
-                <line x1="2" y1="50" x2="98" y2="50" stroke="#18243b" stroke-width="4" />
-                <circle cx="50" cy="50" r="12" fill="white" stroke="#18243b" stroke-width="4" />
-                <circle cx="50" cy="50" r="5" fill="#dbe4ee" stroke="#18243b" stroke-width="2" />
-            </svg>
-        </div>
+      <div class="pokeball-icon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 100 100"
+          width="40"
+          height="40"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="48"
+            fill="white"
+            stroke="#18243b"
+            stroke-width="4"
+          />
+          <path d="M2 50a48 48 0 0 1 96 0Z" fill="#c62839" />
+          <line
+            x1="2"
+            y1="50"
+            x2="98"
+            y2="50"
+            stroke="#18243b"
+            stroke-width="4"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="12"
+            fill="white"
+            stroke="#18243b"
+            stroke-width="4"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="5"
+            fill="#dbe4ee"
+            stroke="#18243b"
+            stroke-width="2"
+          />
+        </svg>
+      </div>
+      <h1>Guess the Pokémon!</h1>
+      <div class="pokeball-icon">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 100 100"
+          width="40"
+          height="40"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="48"
+            fill="white"
+            stroke="#18243b"
+            stroke-width="4"
+          />
+          <path d="M2 50a48 48 0 0 1 96 0Z" fill="#c62839" />
+          <line
+            x1="2"
+            y1="50"
+            x2="98"
+            y2="50"
+            stroke="#18243b"
+            stroke-width="4"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="12"
+            fill="white"
+            stroke="#18243b"
+            stroke-width="4"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="5"
+            fill="#dbe4ee"
+            stroke="#18243b"
+            stroke-width="2"
+          />
+        </svg>
+      </div>
     </header>
-    <div id="pokemon-container">
+    <main>
+      <div id="pokemon-container">
         <div class="guess-container">
-            <div class="pokemon-mask" id="pokemon-mask"></div>
+          <div class="pokemon-mask" id="pokemon-mask"></div>
         </div>
-        <div id="bottom-div"></div>
-    </div>
-</body>
 
+        <div id="bottom-div">
+          <input type="text" id="guess-input" />
+        </div>
+        <button id="open-collection-button">Open collection</button>
+      </div>
+      <dialog id="collection">
+        <div class="collection-toolbar">
+          <input
+            type="text"
+            id="search-collection"
+            placeholder="Search by name or number..."
+          />
+
+          <div class="collection-filters">
+            <button class="filter-button active" data-filter="all">All</button>
+            <button class="filter-button" data-filter="collected">
+              Collected
+            </button>
+            <button class="filter-button" data-filter="missing">Missing</button>
+          </div>
+        </div>
+        <div id="pokemon-collection-container"></div>
+        <button id="close-collection-button">Close</button>
+      </dialog>
+      <dialog id="inspect-pokemon">
+        <div id="pokemon-details-container"></div>
+        <button id="close-inspect-button">Close</button>
+      </dialog>
+    </main>
+    <button id="debug-button">BOOM</button>
+  </body>
 </html>

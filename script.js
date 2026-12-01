@@ -1,3 +1,26 @@
+const collectionModal = document.getElementById("collection");
+const inspectModal = document.getElementById("inspect-pokemon");
+const openCollection = document.getElementById("open-collection-button");
+const closeCollectionButton = document.getElementById(
+  "close-collection-button",
+);
+const closeInspectButton = document.getElementById("close-inspect-button");
+closeInspectButton.addEventListener("click", () => {
+  inspectModal.close();
+});
+const pokemonDetailsContainer = document.getElementById(
+  "pokemon-details-container",
+);
+
+const debugButton = document.getElementById("debug-button");
+debugButton.addEventListener("click", () => {
+  collectedPokemons.push(1);
+  collectedPokemons.push(44);
+  collectedPokemons.push(3);
+  // populateCollection();
+  updateCollection();
+});
+
 const url = "https://pokeapi.co/api/v2";
 const generationOrder = [
   "generation-ix",
@@ -10,7 +33,14 @@ const generationOrder = [
   "generation-ii",
   "generation-i",
 ];
-const correctGuesses = [];
+
+const collectedPokemons = JSON.parse(localStorage.getItem("collection")) ?? [];
+
+const pokemonArray = Array.from({ length: 1025 }, (_, i) => i + 1);
+
+const pokemonPool = pokemonArray.filter(
+  (value) => !collectedPokemons.includes(value),
+);
 
 function getNewestSprite(pokemon) {
   for (let generation of generationOrder) {
@@ -29,16 +59,135 @@ function getNewestSprite(pokemon) {
   return pokemon.sprites.front_default;
 }
 
+openCollection.addEventListener("click", () => {
+  collectionModal.showModal();
+});
+closeCollectionButton.addEventListener("click", () => {
+  collectionModal.close();
+});
+
 async function fetchFromUrl(url) {
   const response = await fetch(url);
   const data = await response.json();
   return data;
 }
+let collectionFilter = "all";
+const filterButtons = document.querySelectorAll(".filter-button");
+// collectionFilter = filterButtons.dataset.filter;
+for (const button of filterButtons) {
+  button.addEventListener("click", () => {
+    filterButtons.forEach((button) => {
+      button.classList.remove("active");
+    });
+    button.classList.add("active");
+    collectionFilter = button.dataset.filter;
+    console.log(collectionFilter);
+    updateCollection();
+    console.log(button.dataset.filter);
+  });
+}
+async function updateCollection() {
+  const pokemonCollectionContainer = document.getElementById(
+    "pokemon-collection-container",
+  );
+  pokemonCollectionContainer.innerHTML = "";
+  const pokemonListResponse = await fetchFromUrl(
+    "https://pokeapi.co/api/v2/pokemon-species?limit=1025",
+  );
+
+  const pokemonList = pokemonListResponse.results
+    .map((pokemon) => {
+      const url = pokemon.url;
+      const id = Number(url.split("/").at(-2));
+      const name = pokemon.name;
+      return { id, name };
+    })
+    .filter((element) => {
+      if (collectionFilter === "collected") {
+        return collectedPokemons.includes(element.id);
+      } else if (collectionFilter === "missing") {
+        return !collectedPokemons.includes(element.id);
+      }
+      return true;
+    });
+  console.log(collectionFilter, pokemonList.length);
+  for (const { id, name } of pokemonList) {
+    const pokemon = document.createElement("button");
+    const pokemonId = document.createElement("p");
+    const pokemonName = document.createElement("p");
+    const isCollected = collectedPokemons.includes(id);
+    pokemonId.innerText = "#" + String(id).padStart(4, "0");
+    pokemonName.innerText = collectedPokemons.includes(id)
+      ? capitalizeFirstLetter(name)
+      : "?????";
+
+    pokemon.classList.add("collection-card");
+    pokemonId.classList.add("pokemon-id");
+    pokemonName.classList.add("pokemon-name");
+    if (isCollected) {
+      pokemon.classList.add("collected");
+      pokemon.addEventListener("click", () => {
+        showPokemonDetails(id);
+      });
+    } else {
+      pokemon.classList.add("uncollected");
+    }
+    pokemon.append(pokemonId);
+    pokemon.append(pokemonName);
+    pokemonCollectionContainer.append(pokemon);
+  }
+}
+
+async function showPokemonDetails(id) {
+  const pokemonContainer = document.createElement("div");
+  pokemonDetailsContainer.innerHTML = "";
+  const pokemonData = await fetchFromUrl(url + "/pokemon/" + id);
+  const identificationContainer = document.createElement("div");
+  const statsContainer = document.createElement("div");
+
+  const pokeNumber = document.createElement("p");
+  pokeNumber.innerText = String(pokemonData.id).padStart(4, "0");
+  identificationContainer.append(pokeNumber);
+
+  const pokemonName = document.createElement("p");
+  pokemonName.innerText = capitalizeFirstLetter(pokemonData.species.name);
+  identificationContainer.append(pokemonName);
+  identificationContainer.classList.add("id-container");
+  pokemonContainer.append(identificationContainer);
+
+  const typeContainer = document.createElement("div");
+  for (let types of pokemonData.types) {
+    const typeIcon = document.createElement("img");
+
+    typeIcon.src = await getPokemonTypeIcon(types.type.url);
+    typeContainer.append(typeIcon);
+  }
+
+  for (let statType of pokemonData.stats) {
+    const stats = document.createElement("p");
+    stats.innerText = statType.stat.name + ": " + statType.base_stat;
+    statsContainer.append(stats);
+  }
+
+  const image = document.createElement("img");
+
+  image.src = getNewestSprite(pokemonData);
+
+  pokemonContainer.classList.add("inspect-card");
+  typeContainer.classList.add("type-container");
+  statsContainer.classList.add("stats-container");
+  image.classList.add("inspect-sprite");
+  pokemonContainer.append(typeContainer);
+  pokemonContainer.append(image);
+  pokemonContainer.append(statsContainer);
+  pokemonDetailsContainer.append(pokemonContainer);
+  inspectModal.showModal();
+}
 
 async function buildPage(pokemon) {
   const pokeContainer = document.getElementById("pokemon-container");
   const bottomDiv = document.getElementById("bottom-div");
-  const guessInput = document.createElement("input");
+  const guessInput = document.getElementById("guess-input");
   const pokeName = document.createElement("h2");
   const image = document.createElement("img");
   image.src = pokemon.sprite;
@@ -54,8 +203,8 @@ async function buildPage(pokemon) {
   guessButton.addEventListener("click", () => {
     const result = checkInput(guessInput.value, pokemon.name);
     if (result) {
-      alert("CORRECT!");
-      correctGuesses.push(pokemon.id);
+      alert("CORRECT! (CONFETTI/ANIMATION HERE)");
+      collectedPokemons.push(pokemon.id);
       pokemonMask.classList.remove("pokemon-mask");
       pokemonMask.append(image);
       guessButton.disabled = true;
@@ -76,15 +225,72 @@ async function buildPage(pokemon) {
   bottomDiv.append(guessInput);
   bottomDiv.append(guessButton);
   bottomDiv.append(hintButton);
+  populateCollection();
+}
+
+async function populateCollection() {
+  for (let pokemon of collectedPokemons) {
+    const pokemonData = await fetchFromUrl(url + "/pokemon/" + pokemon);
+    const pokemonContainer = document.createElement("div");
+    const identificationContainer = document.createElement("div");
+    const statsContainer = document.createElement("div");
+
+    const pokeNumber = document.createElement("p");
+    pokeNumber.innerText = String(pokemonData.id).padStart(4, "0");
+    identificationContainer.append(pokeNumber);
+
+    const pokemonName = document.createElement("p");
+    pokemonName.innerText = capitalizeFirstLetter(pokemonData.species.name);
+    identificationContainer.append(pokemonName);
+    identificationContainer.classList.add("id-container");
+    pokemonContainer.append(identificationContainer);
+
+    const typeContainer = document.createElement("div");
+    for (let key in pokemonData.types) {
+      const typeIcon = document.createElement("img");
+
+      typeIcon.src = await getPokemonTypeIcon(pokemonData.types[key].type.url);
+      typeContainer.append(typeIcon);
+    }
+
+    for (let key in pokemonData.stats) {
+      const stat = document.createElement("p");
+      stat.innerHTML =
+        pokemonData.stats[key].stat.name +
+        ": " +
+        pokemonData.stats[key].base_stat;
+      statsContainer.append(stat);
+    }
+
+    const image = document.createElement("img");
+
+    image.src = getNewestSprite(pokemonData);
+    pokemonContainer.append(typeContainer);
+    pokemonContainer.append(image);
+    collectionModal.append(pokemonContainer);
+    collectionModal.append(statsContainer);
+  }
+}
+function normalizeName(input) {
+  return input
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
 }
 
 function checkInput(input, answer) {
-  if (input.trim().toLowerCase() === answer.trim().toLowerCase()) {
-    return true;
-  } else {
-    return false;
+  const normalizedInput = normalizeName(input);
+  const normalizedAnswer = normalizeName(answer);
+
+  if (normalizedAnswer === "nidoranf" || normalizedAnswer === "nidoranm") {
+    if (["nidoran", "nidoranf", "nidoranm"].includes(normalizedInput)) {
+      return true;
+    }
   }
+  return normalizedInput === normalizedAnswer;
 }
+
 let hintCounter = 0;
 function revealHint(currentHint, answer) {
   let hint = [];
@@ -101,10 +307,16 @@ function revealHint(currentHint, answer) {
   hintCounter += 1;
   return hint.join("");
 }
+
+async function getPokemonTypeIcon(typeUrl) {
+  const type = await fetchFromUrl(typeUrl);
+  return type.sprites["generation-ix"]["scarlet-violet"].name_icon;
+}
+
 async function renderPage() {
   let randomPokemon = getRandomPokemon();
-  const pokemon = await fetchFromUrl(url + "/pokemon/" + randomPokemon);
 
+  const pokemon = await fetchFromUrl(url + "/pokemon/" + randomPokemon);
   const pokemonSprite = getNewestSprite(pokemon);
 
   const pokemonObject = {
@@ -115,9 +327,16 @@ async function renderPage() {
 
   buildPage(pokemonObject);
 }
+function capitalizeFirstLetter(string) {
+  return string.replace(/^./, string[0].toUpperCase());
+}
+
+function saveToLocalStorage() {
+  localStorage.setItem("collection", JSON.stringify(collectedPokemons));
+}
 
 function getRandomPokemon() {
-  return Math.floor(Math.random() * 1025) + 1;
+  return pokemonPool[Math.floor(Math.random() * pokemonPool.length)];
 }
 
 renderPage();

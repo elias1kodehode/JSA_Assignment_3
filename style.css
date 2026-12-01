@@ -115,3 +115,316 @@ button {
   border-radius: var(--radius-md);
   border: var(--border-medium) solid var(--border);
 }
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+.id-container {
+  display: flex;
+  justify-content: space-around;
+}
+#pokemon-collection-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  align-content: start;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+.collection-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding: var(--space-md);
+
+  background-color: var(--surface);
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--secondary);
+  border-radius: var(--radius-md);
+
+  text-align: left;
+  font: inherit;
+  min-width: 0;
+
+  cursor: pointer;
+
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.collection-card p {
+  margin: 0;
+}
+
+.collection-card .pokemon-id {
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.collection-card .pokemon-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.collection-card.collected:hover {
+  transform: translateY(-2px);
+  background-color: var(--pokemon-bg);
+  box-shadow: 0 4px 12px rgba(24, 36, 59, 0.12);
+}
+
+.collection-card.collected:active {
+  transform: translateY(0);
+}
+
+.collection-card:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.collection-card.uncollected {
+  background-color: #e8edf3;
+  border-top-color: var(--border);
+  color: var(--text-secondary);
+  cursor: default;
+}
+#collection {
+  width: min(900px, 95vw);
+  max-height: 85vh;
+
+  margin: auto;
+  padding: 0;
+
+  background-color: var(--bg);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-xl);
+
+  overflow: hidden;
+}
+
+#collection[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#collection::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+#inspect-pokemon {
+  width: min(480px, 95vw);
+  max-height: 90vh;
+  margin: auto;
+  padding: 0;
+
+  background-color: var(--bg);
+  color: var(--text);
+
+  border: var(--border-medium) solid var(--text);
+  border-radius: var(--radius-xl);
+
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(24, 36, 59, 0.2);
+}
+
+#inspect-pokemon[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#inspect-pokemon::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+#pokemon-details-container {
+  overflow-y: auto;
+  min-height: 0;
+}
+.inspect-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.id-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: var(--space-lg);
+
+  background-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.id-container p:first-child {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.id-container p:last-child {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.id-container p {
+  margin: 0;
+}
+.type-container {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding-inline: var(--space-lg);
+}
+
+.type-container img {
+  width: min(120px, 45%);
+  height: auto;
+  object-fit: contain;
+}
+
+.inspect-sprite {
+  display: block;
+
+  width: calc(100% - var(--space-2xl));
+  aspect-ratio: 1;
+  max-height: 300px;
+
+  margin-inline: auto;
+  padding: var(--space-lg);
+
+  object-fit: contain;
+  background-color: var(--pokemon-bg);
+
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.stats-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  margin: 0 var(--space-lg) var(--space-lg);
+  padding: var(--space-md);
+
+  background-color: var(--surface);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.stats-container p {
+  margin: 0;
+  padding: var(--space-sm);
+
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: capitalize;
+
+  border-bottom: var(--border-thin) solid var(--border);
+}
+
+.stats-container p:last-child {
+  border-bottom: none;
+}
+#close-inspect-button {
+  margin: var(--space-lg);
+  padding: var(--space-md);
+
+  background-color: var(--secondary);
+  color: var(--secondary-text);
+
+  border: none;
+  border-radius: var(--radius-md);
+
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#close-inspect-button:hover {
+  background-color: var(--secondary-hover);
+}
+.collection-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  padding: var(--space-lg);
+
+  background-color: var(--surface);
+  border-bottom: var(--border-thin) solid var(--border);
+}
+
+#search-collection {
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+
+  font: inherit;
+  color: var(--text);
+  background-color: var(--bg);
+
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-md);
+
+  transition: border-color 150ms ease;
+}
+
+#search-collection:focus {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+.collection-filters {
+  display: flex;
+  gap: var(--space-xs);
+
+  padding: var(--space-xs);
+
+  background-color: #e2e8f0;
+  border-radius: var(--radius-md);
+}
+
+.filter-button {
+  flex: 1;
+
+  padding: var(--space-sm) var(--space-md);
+
+  background-color: transparent;
+  color: var(--text-secondary);
+
+  border: none;
+  border-radius: var(--radius-sm);
+
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.filter-button:not(.active):hover {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.filter-button.active {
+  background-color: var(--secondary);
+  color: var(--secondary-text);
+
+  box-shadow: 0 2px 4px rgba(24, 36, 59, 0.12);
+}
+
+.filter-button:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
