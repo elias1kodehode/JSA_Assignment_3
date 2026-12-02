@@ -98,6 +98,23 @@
     </header>
     <main>
       <div id="pokemon-container">
+        <div class="collection-progress">
+          <div class="progress-heading">
+            <span>Collection progress</span>
+            <span id="collection-percentage">0.00%</span>
+          </div>
+
+          <progress
+            id="collection-progress-bar"
+            value="0"
+            max="1025"
+          ></progress>
+
+          <div class="progress-details">
+            <span id="collection-count"></span>
+            <span id="collection-remaining"></span>
+          </div>
+        </div>
         <div class="guess-container">
           <img id="escape-image" alt="" hidden />
           <button id="next-pokeball" aria-label="Reveal next Pokémon" hidden>

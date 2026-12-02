@@ -95,7 +95,65 @@ header h1 {
   line-height: 1;
   transform: translateY(-0.25em);
 }
+.collection-progress {
+  width: 100%;
+  max-width: 510px;
+  padding: var(--space-md);
 
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  background-color: var(--surface);
+  border: var(--border-thin) solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.progress-heading,
+.progress-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.progress-heading {
+  font-weight: 600;
+}
+
+#collection-percentage {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-details {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+#collection-progress-bar {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: #e2e8f0;
+  overflow: hidden;
+}
+
+#collection-progress-bar::-webkit-progress-bar {
+  background-color: #e2e8f0;
+}
+
+#collection-progress-bar::-webkit-progress-value {
+  background-color: var(--secondary);
+  border-radius: var(--radius-pill);
+}
+
+#collection-progress-bar::-moz-progress-bar {
+  background-color: var(--secondary);
+  border-radius: var(--radius-pill);
+}
 .poketext,
 .pokeball-text {
   font-family: "Pokemon", sans-serif;
@@ -482,7 +540,11 @@ dialog::backdrop {
   height: auto;
   object-fit: contain;
 }
-
+.info-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
 .inspect-sprite {
   display: block;
   width: calc(100% - var(--space-2xl));
@@ -495,7 +557,7 @@ dialog::backdrop {
   border: var(--border-thin) solid var(--border);
   border-radius: var(--radius-lg);
 }
-
+.ability-container,
 .stats-container {
   display: flex;
   flex-direction: column;
@@ -506,7 +568,7 @@ dialog::backdrop {
   border: var(--border-thin) solid var(--border);
   border-radius: var(--radius-lg);
 }
-
+.ability-container p,
 .stats-container p {
   margin: 0;
   padding: var(--space-sm);
@@ -515,7 +577,7 @@ dialog::backdrop {
   text-transform: capitalize;
   border-bottom: var(--border-thin) solid var(--border);
 }
-
+.ability-container p:last-child,
 .stats-container p:last-child {
   border-bottom: none;
 }
