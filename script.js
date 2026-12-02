@@ -4,7 +4,9 @@ const openCollection = document.getElementById("open-collection-button");
 const searchBar = document.getElementById("search-collection");
 const captureDialog = document.getElementById("capture-dialog");
 const captureImage = document.getElementById("capture-image");
-
+const hintStr = document.getElementById("hint-paragraph");
+const errorStr = document.getElementById("error-message");
+const escapeImage = document.getElementById("escape-image");
 const closeCollectionButton = document.getElementById(
   "close-collection-button",
 );
@@ -16,14 +18,14 @@ const pokemonDetailsContainer = document.getElementById(
   "pokemon-details-container",
 );
 
-const debugButton = document.getElementById("debug-button");
-debugButton.addEventListener("click", () => {
-  collectedPokemons.push(1);
-  collectedPokemons.push(44);
-  collectedPokemons.push(3);
-  // populateCollection();
-  updateCollection();
-});
+// const debugButton = document.getElementById("debug-button");
+// debugButton.addEventListener("click", () => {
+//   collectedPokemons.push(1);
+//   collectedPokemons.push(44);
+//   collectedPokemons.push(3);
+//   // populateCollection();
+//   updateCollection();
+// });
 
 const url = "https://pokeapi.co/api/v2";
 const generationOrder = [
@@ -49,17 +51,17 @@ const pokemonPool = pokemonArray.filter(
 
 let currentPokemon = null;
 
-function getNewestSprite(pokemon) {
+function getNewestSprite(pokemon, direction) {
   for (let generation of generationOrder) {
     for (const [gameName, gameSprites] of Object.entries(
       pokemon.sprites.versions[generation],
     )) {
-      if (gameName !== "icons" && gameSprites.front_default) {
-        console.log(gameSprites.front_default);
+      if (gameName !== "icons" && gameSprites[direction]) {
+        console.log(gameSprites[direction]);
         console.log(gameName, " ", generation);
-        return gameSprites.front_default;
+        return gameSprites[direction];
       } else {
-        //  return pokemon.sprites.front_default;
+        //  return pokemon.sprites.direction;
       }
     }
   }
@@ -199,7 +201,7 @@ async function showPokemonDetails(id) {
 
   const image = document.createElement("img");
 
-  image.src = getNewestSprite(pokemonData);
+  image.src = getNewestSprite(pokemonData, "front_default");
 
   pokemonContainer.classList.add("inspect-card");
   typeContainer.classList.add("type-container");
@@ -235,6 +237,9 @@ nextPokeball.addEventListener("animationend", (event) => {
     startRound();
   }
 });
+guessInput.addEventListener("input", () => {
+  errorStr.classList.add("invisible");
+});
 guessButton.addEventListener("click", () => handleGuess());
 function handleGuess() {
   const result = checkInput(guessInput.value, currentPokemon.name);
@@ -250,28 +255,42 @@ function handleGuess() {
     guessButton.disabled = true;
     gameState = "captured";
   } else {
+    errorStr.classList.remove("invisible");
     hintButton.disabled = false;
+    guessButton.classList.add("shake");
   }
 }
+guessButton.addEventListener("animationend", (event) => {
+  if (event.animationName === "wrong-guess") {
+    guessButton.classList.remove("shake");
+  }
+});
+hintButton.addEventListener("click", () => {
+  hintStr.classList.remove("invisible");
+  hintStr.innerText = revealHint(hintStr.innerText, currentPokemon.name);
+});
 
-const hintStr = document.getElementById("hint-paragraph");
 function initializeDom() {
   const pokeContainer = document.getElementById("pokemon-container");
   const bottomDiv = document.getElementById("bottom-div");
   console.log(pokemonMask);
 
   guessButton.innerText = "Guess!";
-
-  hintButton.addEventListener("click", () => {
-    hintStr.innerText = revealHint(hintStr.innerText, pokemon.name);
-  });
 }
 async function prepareRound() {
   gameState = "loading";
+  escapeImage.hidden = true;
+  escapeImage.classList.remove("escaping");
+  guessContainer.classList.remove("escaping");
+  errorStr.classList.add("invisible");
+  hintStr.classList.add("invisible");
+  hintStr.innerText = "";
+  hintButton.innerText = "Hint (0/2)";
+  hintCounter = 0;
+  hint = [];
   nextPokeball.classList.remove("opening");
   guessContainer?.classList.remove("flash");
   guessInput.value = "";
-  hintStr.innerText = "";
   guessButton.disabled = true;
   hintButton.disabled = true;
 
@@ -280,9 +299,12 @@ async function prepareRound() {
   const image = new Image();
   image.src = currentPokemon.sprite;
   await image.decode();
+
+  escapeImage.src = currentPokemon.backSprite;
+  await escapeImage.decode();
   pokemonMask.style.setProperty(
     "--pokemon-sprite",
-    `url("${currentPokemon.sprite}"`,
+    `url("${currentPokemon.sprite}")`,
   );
   nextPokeball.hidden = false;
   gameState = "waiting";
@@ -294,24 +316,24 @@ function startRound() {
   pokemonMask.hidden = false;
   guessButton.disabled = false;
   hintButton.disabled = false;
-  gamestate = "playing";
+  gameState = "playing";
 }
 
-async function buildPage() {
-  const pokeName = document.createElement("h2");
-  const image = document.createElement("img");
-  image.src = currentPokemon.sprite;
-  pokeName.innerText = currentPokemon.name;
-  pokeContainer.append(pokeName);
+// async function buildPage() {
+//   const pokeName = document.createElement("h2");
+//   const image = document.createElement("img");
+//   image.src = currentPokemon.sprite;
+//   pokeName.innerText = currentPokemon.name;
+//   pokeContainer.append(pokeName);
 
-  bottomDiv.append(hintStr);
-  hintButton.innerHTML = "Hint!";
-  hintButton.disabled = true;
-  bottomDiv.append(guessInput);
-  bottomDiv.append(guessButton);
-  bottomDiv.append(hintButton);
-  updateCollection();
-}
+//   bottomDiv.append(hintStr);
+//   hintButton.innerHTML = "Hint!";
+//   hintButton.disabled = true;
+//   bottomDiv.append(guessInput);
+//   bottomDiv.append(guessButton);
+//   bottomDiv.append(hintButton);
+//   updateCollection();
+// }
 
 // async function populateCollection() {
 //   for (let pokemon of collectedPokemons) {
@@ -378,9 +400,9 @@ function checkInput(input, answer) {
 }
 
 let hintCounter = 0;
+
 function revealHint(currentHint, answer) {
-  let hint = [];
-  if (!currentHint) {
+  if (currentHint.length === 0) {
     for (let i = 0; i < answer.length; i++) {
       if (i === 0) {
         hint[i] = answer[i].toUpperCase();
@@ -389,8 +411,18 @@ function revealHint(currentHint, answer) {
         console.log(hint[i]);
       }
     }
+    hintButton.innerText = "Hint (1/2)";
+  } else {
+    hint[hint.length - 1] = answer.at(-1);
   }
   hintCounter += 1;
+  if (hintCounter === 2) {
+    hintButton.innerText = "Give up!";
+  }
+  if (hintCounter === 3) {
+    giveUp();
+  }
+  console.log(hint);
   return hint.join("");
 }
 
@@ -427,7 +459,8 @@ async function getRandomPokemon() {
   const pokemonObject = {
     id: randomId,
     name: pokemon.species.name,
-    sprite: getNewestSprite(pokemon),
+    sprite: getNewestSprite(pokemon, "front_default"),
+    backSprite: getNewestSprite(pokemon, "back_default"),
   };
   return pokemonObject;
 }
@@ -438,4 +471,19 @@ function playCaptureAnimation(pokemon) {
   captureDialog.showModal();
 }
 
+function giveUp() {
+  gameState = "escaping";
+  pokemonMask.hidden = true;
+  escapeImage.src = currentPokemon.backSprite;
+  escapeImage.hidden = false;
+  guessButton.disabled = true;
+  hintButton.disabled = true;
+  escapeImage.classList.add("escaping");
+  guessContainer.classList.add("escaping");
+}
+escapeImage.addEventListener("animationend", (event) => {
+  if (event.animationName === "pokemon-escape") {
+    prepareRound();
+  }
+});
 prepareRound();

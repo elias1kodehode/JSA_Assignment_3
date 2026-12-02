@@ -25,6 +25,7 @@
   --secondary-hover: #1b4080;
   --secondary-text: #ffffff;
   --accent: #ffd54a;
+  --accent-hover: #eabf32;
   --accent-text: #18243b;
   --correct: #2454a6;
   --incorrect: #a84412;
@@ -164,7 +165,9 @@ header h1.poketext {
 }
 
 /* ===== 03. Guessing controls ===== */
-
+.invisible {
+  visibility: hidden;
+}
 #bottom-div {
   display: flex;
   flex-direction: column;
@@ -176,12 +179,9 @@ header h1.poketext {
   text-align: center;
   font-size: clamp(1rem, 4vw, 1.25rem);
   font-weight: 600;
+  min-height: 1.5em;
   letter-spacing: 3px;
   overflow-wrap: anywhere;
-}
-
-#hint-paragraph:empty {
-  display: none;
 }
 
 #guess-input,
@@ -220,6 +220,9 @@ header h1.poketext {
   color: var(--primary-text);
   border-color: transparent;
 }
+#guess-button.shake {
+  animation: wrong-guess 350ms ease-in-out;
+}
 
 #guess-button:not(:disabled):hover {
   background-color: var(--primary-hover);
@@ -229,6 +232,9 @@ header h1.poketext {
   background-color: var(--accent);
   color: var(--accent-text);
   border-color: transparent;
+}
+#hint-button:not(:disabled):hover {
+  background-color: var(--accent-hover);
 }
 
 #open-collection-button,
@@ -255,6 +261,10 @@ header h1.poketext {
   background-color: #e2e8f0;
   color: var(--text-secondary);
   border-color: var(--border);
+}
+
+#error-message {
+  text-align: center;
 }
 
 /* ===== 04. Dialogs and collection ===== */
@@ -666,8 +676,51 @@ dialog::backdrop {
 .guess-container.flash::after {
   animation: star-flash 0.9s ease-out both;
 }
+#escape-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#escape-image.escaping {
+  animation: pokemon-escape 2s ease-in both;
+}
+.guess-container.escaping {
+  animation: escape-background 2s ease-in-out both;
+}
 
 /* ===== 08. Animation keyframes ===== */
+@keyframes escape-background {
+  0%,
+  20% {
+    background-color: var(--pokemon-bg);
+  }
+
+  100% {
+    background-color: var(--silhouette);
+  }
+}
+@keyframes pokemon-escape {
+  0%,
+  15% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  40% {
+    transform: translateY(-5%) scale(0.75);
+  }
+
+  70% {
+    transform: translateY(-15%) scale(0.35);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-25%) scale(0.05);
+    opacity: 0;
+  }
+}
 
 @keyframes pokemon-capture {
   0% {
@@ -861,7 +914,24 @@ dialog::backdrop {
     transform: translateX(-50%) scale(1.08);
   }
 }
+@keyframes wrong-guess {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
 
+  15%,
+  45%,
+  75% {
+    transform: translateX(-6px);
+  }
+
+  30%,
+  60%,
+  90% {
+    transform: translateX(6px);
+  }
+}
 /* ===== 09. Responsive adjustments ===== */
 
 @media (max-width: 600px) {

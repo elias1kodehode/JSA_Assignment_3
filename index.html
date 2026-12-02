@@ -99,6 +99,7 @@
     <main>
       <div id="pokemon-container">
         <div class="guess-container">
+          <img id="escape-image" alt="" hidden />
           <button id="next-pokeball" aria-label="Reveal next Pokémon" hidden>
             <svg viewBox="0 0 100 100">
               <path
@@ -133,6 +134,7 @@
 
         <div id="bottom-div">
           <p id="hint-paragraph">BLABLABLA</p>
+          <p id="error-message">Sorry, your guess is wrong! Try again!</p>
           <input type="text" id="guess-input" />
           <div class="button-container">
             <button id="guess-button">Guess</button>
@@ -208,6 +210,6 @@
         </form>
       </dialog>
     </main>
-    <button id="debug-button">BOOM</button>
+    <!-- <button id="debug-button">BOOM</button> -->
   </body>
 </html>
