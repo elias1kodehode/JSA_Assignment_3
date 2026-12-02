@@ -428,3 +428,249 @@ dialog::backdrop {
   outline: 2px solid var(--secondary);
   outline-offset: 2px;
 }
+#capture-dialog {
+  margin: auto;
+  padding: var(--space-xl);
+  border: none;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  overflow: hidden;
+}
+
+#capture-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+  backdrop-filter: blur(6px);
+}
+
+.capture-stage {
+  position: relative;
+  width: min(75vw, 420px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, white, var(--pokemon-bg));
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+#capture-image {
+  position: absolute;
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+}
+
+.capture-ball {
+  position: absolute;
+  width: 72px;
+  left: 50%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.capture-success {
+  margin: var(--space-lg) 0;
+}
+#capture-dialog[open] #capture-image {
+  animation: pokemon-capture 4s both;
+}
+
+#capture-dialog[open] .capture-ball {
+  animation: ball-throw 4s both;
+}
+
+#capture-dialog[open] .ball-lid {
+  animation: ball-open 4s both;
+}
+
+#capture-dialog[open] .capture-success {
+  animation: capture-success 4s both;
+}
+@keyframes pokemon-capture {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+
+  15%,
+  45% {
+    opacity: 1;
+    top: 42%;
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(0) invert(1);
+  }
+
+  57%,
+  100% {
+    opacity: 0;
+    top: 60%;
+    transform: translate(-50%, -50%) scale(0);
+  }
+}
+@keyframes ball-throw {
+  0%,
+  17% {
+    opacity: 0;
+    left: 0%;
+    top: 95%;
+    transform: translate(-50%, -50%) rotate(-360deg);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  28% {
+    left: 25%;
+    top: 15%;
+  }
+
+  40%,
+  60% {
+    opacity: 1;
+    left: 50%;
+    top: 60%;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  66%,
+  80% {
+    transform: translate(-50%, -50%) rotate(-18deg);
+  }
+
+  73%,
+  87% {
+    transform: translate(-50%, -50%) rotate(18deg);
+  }
+
+  92%,
+  100% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+@keyframes ball-open {
+  0%,
+  40% {
+    transform: translateY(0);
+  }
+
+  46%,
+  55% {
+    transform: translateY(-16px);
+  }
+
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes capture-success {
+  0%,
+  92% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  96% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+#next-pokeball {
+  width: 110px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+
+  animation:
+    pokeball-drop 1s both,
+    pokeball-idle 3s 1s infinite;
+}
+
+#next-pokeball[hidden] {
+  display: none;
+}
+
+#next-pokeball svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 8px 5px rgb(0 0 0 / 20%));
+}
+
+@keyframes pokeball-drop {
+  0% {
+    transform: translateY(-350px) rotate(-140deg);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+
+  10% {
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+
+  45% {
+    transform: translateY(0) rotate(15deg) scale(1.1, 0.9);
+    animation-timing-function: ease-out;
+  }
+
+  62% {
+    transform: translateY(-65px) rotate(-10deg);
+    animation-timing-function: ease-in;
+  }
+
+  78% {
+    transform: translateY(0) rotate(5deg);
+    animation-timing-function: ease-out;
+  }
+
+  89% {
+    transform: translateY(-15px) rotate(-3deg);
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes pokeball-idle {
+  0%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+
+  85%,
+  95% {
+    rotate: -10deg;
+  }
+
+  90% {
+    rotate: 10deg;
+  }
+}
+.guess-container {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.guess-container > [hidden] {
+  display: none;
+}
