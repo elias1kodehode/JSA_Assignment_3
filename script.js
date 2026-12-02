@@ -214,13 +214,26 @@ async function showPokemonDetails(id) {
 
 // DOM Init
 const guessButton = document.getElementById("guess-button");
+const guessContainer = document.querySelector(".guess-container");
 const guessInput = document.getElementById("guess-input");
 const hintButton = document.getElementById("hint-button");
 const pokemonMask = document.getElementById("pokemon-mask");
 const nextPokeball = document.getElementById("next-pokeball");
 
 nextPokeball.addEventListener("click", () => {
-  startRound();
+  openPokeball();
+});
+function openPokeball() {
+  if (gameState !== "waiting") return;
+  gameState = "opening";
+  nextPokeball.classList.add("opening");
+  guessContainer.classList.add("flash");
+}
+nextPokeball.addEventListener("animationend", (event) => {
+  console.log(event.animationName);
+  if (event.animationName === "pokeball-open") {
+    startRound();
+  }
 });
 guessButton.addEventListener("click", () => handleGuess());
 function handleGuess() {
@@ -254,18 +267,23 @@ function initializeDom() {
   });
 }
 async function prepareRound() {
+  gameState = "loading";
+  nextPokeball.classList.remove("opening");
+  guessContainer?.classList.remove("flash");
   guessInput.value = "";
   hintStr.innerText = "";
   guessButton.disabled = true;
   hintButton.disabled = true;
 
   currentPokemon = await getRandomPokemon();
-
+  pokemonMask.hidden = true;
+  const image = new Image();
+  image.src = currentPokemon.sprite;
+  await image.decode();
   pokemonMask.style.setProperty(
     "--pokemon-sprite",
     `url("${currentPokemon.sprite}"`,
   );
-  pokemonMask.hidden = true;
   nextPokeball.hidden = false;
   gameState = "waiting";
   updateCollection();
